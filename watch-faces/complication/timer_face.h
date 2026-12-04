@@ -74,16 +74,25 @@ typedef union {
 typedef struct {
     uint32_t target_ts;
     uint32_t now_ts;
+    uint32_t started_ts;
     uint16_t paused_left;
     uint8_t pausing_seconds;
     uint8_t watch_face_index;
-    timer_setting_t timers[TIMER_SLOTS]; 
+    uint8_t instance;
+    timer_setting_t timers[TIMER_SLOTS];
     uint8_t settings_state : 4;
     uint8_t current_timer : 4;
     uint8_t set_timers : 4;
     bool erase_timer_flag : 1;
     timer_mode_t mode : 3;
     bool quick_cycle : 1;
+    bool should_ring : 1;
+    bool should_flash : 1; // request the end-of-timer bell flash on next activate (survives resign)
+    bool chord_active : 1;
+    uint8_t chord_releases : 2; // button releases still expected to end a MODE+ALARM chord
+    uint8_t expiry_flash : 4;   // bell toggles remaining after the timer ends (2 Hz, 0.5 s on/off)
+    uint8_t current_set : 2;    // which fixed preset set is selected (0-2, shown as 1-3)
+    uint8_t summary_ticks : 3;  // ticks left to show the set's range summary after pressing LIGHT
 } timer_state_t;
 
 void timer_face_setup(uint8_t watch_face_index, void ** context_ptr);
