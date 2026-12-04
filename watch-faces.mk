@@ -27,6 +27,8 @@ SRCS += \
   ./watch-faces/sensor/temperature_display_face.c \
   ./watch-faces/sensor/temperature_logging_face.c \
   ./watch-faces/sensor/activity_logging_face.c \
+  ./watch-faces/sensor/step_counter.c \
+  ./watch-faces/sensor/step_count_face.c \
   ./watch-faces/sensor/voltage_face.c \
   ./watch-faces/settings/set_time_face.c \
   ./watch-faces/settings/settings_face.c \
