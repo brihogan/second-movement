@@ -82,9 +82,9 @@
         </filter>
     </defs>
     <g id="Calque">
-      <path id="btn3" d="M1226,777h39.08a5.92,5.92,0,0,1,5.92,5.92v58.16a5.92,5.92,0,0,1-5.92,5.92H1226a0,0,0,0,1,0,0V777A0,0,0,0,1,1226,777Z" style="fill: #999"/>
-      <path id="btn2" d="M2593.5,686h39.08a5.92,5.92,0,0,1,5.92,5.92v58.16a5.92,5.92,0,0,1-5.92,5.92H2593.5a0,0,0,0,1,0,0V686A0,0,0,0,1,2593.5,686Z" transform="translate(2638.5 1533) rotate(180)" style="fill: #999"/>
-      <path id="btn1" d="M2593.5,386h39.08a5.92,5.92,0,0,1,5.92,5.92v58.16a5.92,5.92,0,0,1-5.92,5.92H2593.5a0,0,0,0,1,0,0V386A0,0,0,0,1,2593.5,386Z" transform="translate(2638.5 933) rotate(180)" style="fill: #999"/>
+      <path id="btn3_vis" d="M1226,777h39.08a5.92,5.92,0,0,1,5.92,5.92v58.16a5.92,5.92,0,0,1-5.92,5.92H1226a0,0,0,0,1,0,0V777A0,0,0,0,1,1226,777Z" style="fill: #999"/>
+      <path id="btn2_vis" d="M2593.5,686h39.08a5.92,5.92,0,0,1,5.92,5.92v58.16a5.92,5.92,0,0,1-5.92,5.92H2593.5a0,0,0,0,1,0,0V686A0,0,0,0,1,2593.5,686Z" transform="translate(2638.5 1533) rotate(180)" style="fill: #999"/>
+      <path id="btn1_vis" d="M2593.5,386h39.08a5.92,5.92,0,0,1,5.92,5.92v58.16a5.92,5.92,0,0,1-5.92,5.92H2593.5a0,0,0,0,1,0,0V386A0,0,0,0,1,2593.5,386Z" transform="translate(2638.5 933) rotate(180)" style="fill: #999"/>
       <g id="Contours" class="f91w">
         <path id="Contour_1" data-name="Contour 1" d="M2855-91h752c16,0,17,13,17,13l35,112c5,14,6,13,6,13l122,206a23,23,0,0,0,6,7l25,24a31.37,31.37,0,0,1,9,17l13,187c0,16-8,19-8,19l-29,24c2,46,0,84,0,84l28,21c6,5,6,15,6,15l-13,187c-1,12-7,16-7,16l-32,30a39.08,39.08,0,0,0-4,5l-121,206h0a107.12,107.12,0,0,0-6,12l-37,101a19.32,19.32,0,0,1-17,12H2868c-21,0-24-12-24-12l-37-99a123.46,123.46,0,0,0-8-18L2679,888c-4-6-12-12-12-12l-22-21c-9-9-8-19-8-19l-15-182c-1-10,4-14,4-14l30-27V532l-28-24a24.69,24.69,0,0,1-7-16l13-190c1-11,7-15,7-15l34-33c6-5,7-9,7-9L2792,52c7-10,9-18,9-18l36-111C2840-91,2855-91,2855-91Z" transform="translate(-2593.5 91)" style="fill: #333"/>
         <path id="Contour_2" data-name="Contour 2" d="M2799,1060c18.5,26.5,37,27,37,27,455.44,18.42,790,0,790,0s24,0,41-29l86-154s16.5-20.5,20-55c30-295.67,1-557,1-557s1-17-13-47L3672,87c-14-23-37-22-37-22-389.5-13.5-809,0-809,0-29,1-37,24-37,24l-87,153a119.3,119.3,0,0,0-17,48c-24.58,335.84,3,569,3,569,4.5,16.5,17.86,37.6,17.86,37.6Z" transform="translate(-2593.5 91)" style="fill: #3d3d3d"/>
@@ -1525,6 +1525,17 @@
         </g>
       </g>
     </g>
+    <!-- Enlarged, invisible click/touch targets over the side buttons. The simulator binds its
+         mouse/touch handlers to #btn1 (LIGHT), #btn2 (MODE) and #btn3 (ALARM); these big rects
+         carry those ids so the buttons are far easier to hit. The visible button art is *_vis. -->
+    <g id="btn-hit-targets" style="cursor: pointer;" fill="#000" fill-opacity="0" pointer-events="all">
+      <rect id="btn1" x="-30" y="415" width="170" height="200"/>
+      <rect id="btn2" x="-30" y="715" width="170" height="200"/>
+      <rect id="btn3" x="1135" y="715" width="170" height="200"/>
+      <!-- The "WR" badge presses MODE + ALARM together, so it triggers the two-button chord. -->
+      <rect id="btn-chord-wr" x="520" y="920" width="240" height="100"
+            onmousedown="pressChord(true)" onmouseup="pressChord(false)" onmouseleave="pressChord(false)"/>
+    </g>
   </svg>
 
   <div style="display: grid; grid-template-columns: 80px 1fr; align-items: center; margin: 8px 0">
@@ -1549,6 +1560,16 @@
     <div>
       <input type="number" min="-100" max="120" id="temp-c" />C
       <button onclick="setTemp()">Set</button>
+    </div>
+    <h2>Motion</h2>
+    <div id="motionctl">
+      <button type="button" id="motion-still" onclick="setMotion('still')">Still</button>
+      <button type="button" id="motion-walk" onclick="setMotion('walk')">Walk</button>
+      <button type="button" id="motion-run" onclick="setMotion('run')">Run</button>
+      <label style="margin-left: 10px">Cadence
+        <input id="cadence" type="range" min="1" max="3.5" step="0.1" value="1.8" oninput="setCadence(this.value)" />
+      </label>
+      <span id="cadence-val">1.8/s</span>
     </div>
   </div>
 
@@ -1608,6 +1629,55 @@
   lon = 0;
   tx = "";
   temp_c = 25.0;
+
+  // ---- Synthetic accelerometer (drives the step counter in the emulator) ----
+  // The simulated LIS2DW driver calls window.simAccel(axis) to read raw counts (~1 g = 16000).
+  window.__accelMode = 'still';   // 'still' | 'walk' | 'run'
+  window.__accelCadence = 1.8;    // steps per second while walking
+  window.simAccel = function(axis) {
+    var t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    var g = 16000;                 // gravity, raw counts at the +/- 2 g range
+    function noise(a) { return (Math.random() * 2 - 1) * a; }
+    if (window.__accelMode === 'still') {
+      return axis === 2 ? (g + noise(120)) : noise(120);
+    }
+    var running = window.__accelMode === 'run';
+    var cadence = running ? Math.max(window.__accelCadence, 2.5) : window.__accelCadence;
+    var amp = running ? 12000 : 7000;            // vertical swing per stride
+    var phase = 2 * Math.PI * cadence * t;
+    if (axis === 2) return g + amp * Math.sin(phase) + noise(250);          // vertical: one peak/stride
+    if (axis === 0) return 0.4 * amp * Math.sin(phase * 0.5) + noise(150);  // a little arm swing
+    return noise(150);
+  };
+  function setMotion(mode) {
+    window.__accelMode = mode;
+    ['still', 'walk', 'run'].forEach(function(m) {
+      var el = document.getElementById('motion-' + m);
+      if (!el) return;
+      var on = (m === mode);
+      el.style.background = on ? '#304246' : '';
+      el.style.color = on ? '#fff' : '';
+      el.style.fontWeight = on ? 'bold' : 'normal';
+    });
+  }
+  function setCadence(v) {
+    window.__accelCadence = parseFloat(v);
+    var el = document.getElementById('cadence-val');
+    if (el) el.textContent = (Math.round(parseFloat(v) * 10) / 10) + '/s';
+  }
+  setMotion('still'); // highlight the default
+
+  // Press MODE (#btn2) and ALARM (#btn3) together, to trigger two-button chords (e.g. the WR badge).
+  var _chordDown = false;
+  function pressChord(down) {
+    if (down === _chordDown) return; // ignore repeats (e.g. mouseleave when not pressed)
+    _chordDown = down;
+    var type = down ? 'mousedown' : 'mouseup';
+    ['btn2', 'btn3'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    });
+  }
   function updateLocation(location) {
     lat = Math.round(location.coords.latitude * 100);
     lon = Math.round(location.coords.longitude * 100);

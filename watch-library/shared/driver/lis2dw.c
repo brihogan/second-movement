@@ -25,6 +25,10 @@
 #include "lis2dw.h"
 #include "watch.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 bool lis2dw_begin(void) {
 #ifdef I2C_SERCOM
     if (lis2dw_get_device_id() != LIS2DW_WHO_AM_I_VAL) {
@@ -83,8 +87,14 @@ lis2dw_reading_t lis2dw_get_raw_reading(void) {
     retval.y |= ((uint16_t)buffer[3]) << 8;
     retval.z = buffer[4];
     retval.z |= ((uint16_t)buffer[5]) << 8;
+#elif defined(__EMSCRIPTEN__)
+    // Emulator: pull synthetic acceleration from the page's motion generator (window.simAccel).
+    // Values are raw counts where ~1 g ≈ 16000 (±2 g range). Defaults to 1 g on Z (watch face up).
+    retval.x = (int16_t)EM_ASM_INT({ return (typeof window.simAccel === 'function' ? window.simAccel(0) : 0) | 0; });
+    retval.y = (int16_t)EM_ASM_INT({ return (typeof window.simAccel === 'function' ? window.simAccel(1) : 0) | 0; });
+    retval.z = (int16_t)EM_ASM_INT({ return (typeof window.simAccel === 'function' ? window.simAccel(2) : 16000) | 0; });
 #endif
-    
+
     return retval;
 }
 
