@@ -519,6 +519,12 @@ void movement_move_to_face(uint8_t watch_face_index) {
     movement_state.next_face_idx = watch_face_index;
 }
 
+void movement_set_face_hidden(uint8_t watch_face_index, bool hidden) {
+    if (watch_face_index == 0 || watch_face_index >= 32) return; // never hide the first face
+    if (hidden) movement_state.hidden_faces |= (1UL << watch_face_index);
+    else movement_state.hidden_faces &= ~(1UL << watch_face_index);
+}
+
 void movement_move_to_next_face(void) {
     uint16_t face_max;
     if (MOVEMENT_SECONDARY_FACE_INDEX) {
@@ -526,7 +532,12 @@ void movement_move_to_next_face(void) {
     } else {
         face_max = MOVEMENT_NUM_FACES;
     }
-    movement_move_to_face((movement_state.current_face_idx + 1) % face_max);
+    uint16_t next = (movement_state.current_face_idx + 1) % face_max;
+    // skip any hidden faces, guarding against the degenerate case where they're all hidden
+    for (uint16_t i = 0; i < face_max && (movement_state.hidden_faces & (1UL << next)); i++) {
+        next = (next + 1) % face_max;
+    }
+    movement_move_to_face(next);
 }
 
 void movement_schedule_background_task(watch_date_time_t date_time) {

@@ -306,10 +306,17 @@ typedef struct {
     // signal and alarm volumes
     watch_buzzer_volume_t signal_volume;
     watch_buzzer_volume_t alarm_volume;
+
+    // bitmask of face indices to skip when cycling with the MODE button (e.g. timers not yet revealed)
+    uint32_t hidden_faces;
 } movement_state_t;
 
 void movement_move_to_face(uint8_t watch_face_index);
 void movement_move_to_next_face(void);
+
+// Hide or reveal a watch face in the MODE-button rotation. Hidden faces are skipped by
+// movement_move_to_next_face(). Face 0 cannot be hidden. Indices 0-31 are supported.
+void movement_set_face_hidden(uint8_t watch_face_index, bool hidden);
 
 bool movement_default_loop_handler(movement_event_t event);
 
